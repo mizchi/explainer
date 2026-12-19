@@ -1,0 +1,18 @@
+[
+  {"type":"rectangle","id":"start","x":16,"y":16,"width":168,"height":56,"backgroundColor":"#f1f3f5","fillStyle":"solid","label":{"text":"変更を書く","fontFamily":2},"seed":101},
+  {"type":"rectangle","id":"test","x":16,"y":132,"width":168,"height":56,"backgroundColor":"#a5d8ff","fillStyle":"solid","label":{"text":"テストを回す","fontFamily":2},"seed":102},
+  {"type":"rectangle","id":"review","x":16,"y":264,"width":168,"height":56,"backgroundColor":"#a5d8ff","fillStyle":"solid","label":{"text":"レビュー","fontFamily":2},"seed":103},
+  {"type":"rectangle","id":"merge","x":16,"y":380,"width":168,"height":56,"backgroundColor":"#b2f2bb","fillStyle":"solid","label":{"text":"マージ","fontFamily":2},"seed":104},
+  {"type":"rectangle","id":"fix","x":286,"y":198,"width":168,"height":56,"backgroundColor":"#ffec99","fillStyle":"solid","label":{"text":"直す","fontFamily":2},"seed":105},
+  {"type":"arrow","id":"start->test","x":100,"y":78,"points":[[0,0],[0,48]],"seed":201},
+  {"type":"arrow","id":"test->review","x":100,"y":194,"points":[[0,0],[0,64]],"seed":202},
+  {"type":"arrow","id":"test->fix","x":190,"y":160,"points":[[0,0],[90,52]],"seed":203},
+  {"type":"arrow","id":"review->fix","x":190,"y":292,"points":[[0,0],[90,-52]],"seed":204},
+  {"type":"arrow","id":"review->merge","x":100,"y":326,"points":[[0,0],[0,48]],"seed":205},
+  {"type":"arrow","id":"fix->test","x":370,"y":192,"points":[[0,0],[0,-90],[-220,-90],[-220,-66]],"seed":206},
+  {"type":"text","x":118,"y":216,"fontSize":18,"fontFamily":2,"text":"通る"},
+  {"type":"text","x":219,"y":139,"fontSize":18,"fontFamily":2,"text":"落ちる"},
+  {"type":"text","x":228,"y":293,"fontSize":18,"fontFamily":2,"text":"指摘"},
+  {"type":"text","x":118,"y":340,"fontSize":18,"fontFamily":2,"text":"承認"},
+  {"type":"text","x":264,"y":73,"fontSize":18,"fontFamily":2,"text":"もう一度"}
+]

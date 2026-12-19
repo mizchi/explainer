@@ -139,6 +139,14 @@ matplotlib で描くなら、次の 2 つを守る。
 
 `edges` は D2 と Mermaid で使う（ソースの辺と照合する）。
 
+### SVG を Excalidraw で共同編集する
+
+人が箱や文字を動かす図なら、[変換手順と対象範囲](../../../docs/figure-cheatsheet/samples/excalidraw/edit.md) を参照する。
+`node <skill>/scripts/excalidraw.mjs validate 図.svg` で対応範囲と変換時の警告を確認し、
+`convert 図.svg 編集用.excalidraw` で渡す。人の変更を取り込むときは、返ってきたファイルから
+`convert 編集後.excalidraw 掲載用.svg` を実行する。表示用の `<text>` だけを直すと、再編集時に古い文字に戻る。
+元の SVG は残し、変換による欠落や近似があれば、対象と影響を伝える。
+
 ### ループ（1 回 = 描画 → 機械の検査 → 目で見る → 直す）
 
 ```

@@ -1,0 +1,28 @@
+root := "../../../.."
+tools := root + "/.tools/excalidraw"
+out := root + "/test-results/excalidraw"
+
+measure:
+    node measure.mjs
+
+test-editor:
+    cd {{root}} && node --test tests/excalidraw/*.test.mjs
+
+setup:
+    mkdir -p {{tools}}
+    test -f {{tools}}/package.json || echo '{"private":true}' > {{tools}}/package.json
+    cd {{tools}} && pnpm --ignore-workspace add -D --ignore-scripts @excalidraw/excalidraw@0.18.1 react@18.3.1 react-dom@18.3.1 esbuild@0.25.12 gpt-tokenizer@4.1.2 @mizchi/vlmkit@0.30.0
+
+check: measure
+    #!/bin/sh
+    set -eu
+    cd {{root}}
+    for variant in base rename insert; do
+      dir=test-results/excalidraw/$variant
+      for src in direct.svg sdk.svg mermaid.mmd d2.d2; do
+        node skills/explainer/scripts/figure-check.mjs "$dir/$src" --write
+      done
+    done
+
+pixels:
+    {{tools}}/node_modules/.bin/vlmkit diff png {{out}}/base/.figure-check/sdk/sdk.mobile.png {{out}}/base/.figure-check/direct/direct.mobile.png --threshold 0.1 --output-dir {{out}}/pixel
