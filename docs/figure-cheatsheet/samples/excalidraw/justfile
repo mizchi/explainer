@@ -1,6 +1,7 @@
 root := "../../../.."
 tools := root + "/.tools/excalidraw"
 out := root + "/test-results/excalidraw"
+excalictl := "github:mizchi/excalictl#5a18e745fec82f5aa695a9657a47669a52beb738"
 
 measure:
     node measure.mjs
@@ -11,7 +12,9 @@ test-editor:
 setup:
     mkdir -p {{tools}}
     test -f {{tools}}/package.json || echo '{"private":true}' > {{tools}}/package.json
-    cd {{tools}} && pnpm --ignore-workspace add -D --ignore-scripts @excalidraw/excalidraw@0.18.1 react@18.3.1 react-dom@18.3.1 esbuild@0.25.12 gpt-tokenizer@4.1.2 @mizchi/vlmkit@0.30.0
+    cd {{tools}} && pnpm --ignore-workspace add -D --ignore-scripts 'excalictl@{{excalictl}}' \
+        @excalidraw/excalidraw@0.18.1 react@18.3.1 react-dom@18.3.1 esbuild@0.25.12 \
+        gpt-tokenizer@4.1.2 @mizchi/vlmkit@0.30.0
 
 check: measure
     #!/bin/sh
@@ -26,3 +29,6 @@ check: measure
 
 pixels:
     {{tools}}/node_modules/.bin/vlmkit diff png {{out}}/base/.figure-check/sdk/sdk.mobile.png {{out}}/base/.figure-check/direct/direct.mobile.png --threshold 0.1 --output-dir {{out}}/pixel
+
+corpus:
+    cd {{root}} && EXCALIDRAW_REPORT=1 node --test tests/excalidraw/corpus.test.mjs

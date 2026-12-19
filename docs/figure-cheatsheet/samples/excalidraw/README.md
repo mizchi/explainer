@@ -6,6 +6,8 @@
 
 実際に編集する場合は [通常の SVG を Excalidraw で編集して戻す手順](edit.md) を参照。
 
+**追試**　同じ手順図を [簡略原稿](loop.compact.svg) から生成した。箱の寸法、矢印の端点、手描き線を変換側で補うと、原稿は色付きで **288 トークン**、色指定を省くと **258 トークン**。直書きの 894 トークンから約 68% 減った。簡略原稿は `--profile compact` で変換してから表示する。5 個の箱、10 個の文字、6 本の接続を保存後に再読込して確認した。変換器の実行コストや他の構図での削減率は未測定。再現は `just corpus`。
+
 [直書きの SVG](loop.svg) と [SDK 用の JSON](loop.json) は、箱 5 個、矢印 6 本、ラベル 10 個。両方で座標と色をそろえた。[Mermaid](../loop.mmd) と [D2](../loop.d2) は同じ内容を自動配置した。後者の 2 つは、見た目の指定が要らない場合の比較用。
 
 ## AI が書く量と、配る量
@@ -46,7 +48,8 @@
 リポジトリの依存と Playwright の Chromium を用意し、このディレクトリで実行する。`just check` には D2 が PATH またはリポジトリ直下の `.tools/d2` に必要。
 
 ```sh
-just setup     # 比較用の依存はリポジトリの .tools/excalidraw に入る
+just setup     # excalictl と比較用の依存はリポジトリの .tools/excalidraw に入る
+just corpus    # 既存の図と簡略原稿を変換し、再読込と画素差を確認する
 just measure   # 原稿と差分、SVG の書き出し、再読み込み、端点の検査、比較画像
 just check     # measure を再実行し 4 形式 × 3 ケースを figure-check に通す
 just pixels    # check で作ったスマホ幅の図を比較する
