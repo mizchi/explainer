@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { resolve } from 'node:path';
 import { chromium } from 'playwright';
-import { openEditor } from '../../skills/explainer/scripts/excalidraw.mjs';
+import { openEditor, mergeScenes } from '../../skills/explainer/scripts/excalidraw.mjs';
 
 const root = resolve(import.meta.dirname, '../..');
 const tools = resolve(root, '.tools/excalidraw');
@@ -59,7 +59,9 @@ test('Excalidraw で編集した SVG と JSON の双方で文字・接続を保�
   await inputBox.fill('修正する');
   await page.keyboard.press('Escape');
   await page.waitForFunction(() => editor.getSceneElements().some(e => e.text === '修正する'));
-  const previous = JSON.parse(await page.evaluate(() => gui.json())).elements;
+  const base = JSON.parse(await page.evaluate(() => gui.json()));
+  const previous = base.elements;
+  const ai = JSON.parse((await editor.convert(JSON.stringify(base),{text:'fix=再修正'})).json);
   const arrowTip = elements => {
     const arrow = elements.find(e => e.id === 'test->fix');
     return arrow.x + arrow.points.at(-1)[0];
@@ -70,8 +72,21 @@ test('Excalidraw で編集した SVG と JSON の双方で文字・接続を保�
   await page.mouse.up();
   for (const source of await page.evaluate(async () => [gui.json(), await gui.svg()])) {
     const result = await editor.convert(source);
+    const back = await editor.sync(input,source);
+    assert.ok(back.svg.includes('>修正する</text>'));
+    assert.equal(back.svg.match(/<defs>.*?<\/defs>/s)[0],input.match(/<defs>.*?<\/defs>/s)[0]);
+    assert.ok(back.warnings.some(message => message.includes('test->fix')));
+    const replay = await editor.patch(input,back.ops);
+    assert.equal(replay.svg,back.svg);
     assert.equal(result.elements.find(e => e.containerId === 'fix').text, '修正する');
     assert.equal(result.elements.filter(e => e.startBinding && e.endBinding).length, 6);
     assert.ok(arrowTip(result.elements) - arrowTip(previous) > 40);
+    const combined = mergeScenes(base,JSON.parse(result.json),ai);
+    const merged = await editor.convert(JSON.stringify(combined));
+    const label = merged.elements.find(e => e.containerId === 'fix');
+    const box = merged.elements.find(e => e.id === 'fix');
+    assert.equal(label.text,'再修正');
+    assert.equal(label.x+label.width/2,box.x+box.width/2);
+    assert.equal(arrowTip(merged.elements),arrowTip(result.elements));
   }
 });
