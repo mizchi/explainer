@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { resolve } from 'node:path';
 import { chromium } from 'playwright';
-import { openEditor, mergeScenes } from '../../skills/explainer/scripts/excalidraw.mjs';
+import { openEditor, mergeScenes } from './library.mjs';
 
 const root = resolve(import.meta.dirname, '../..');
 const tools = resolve(root, '.tools/excalidraw');

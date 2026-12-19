@@ -104,7 +104,25 @@ node "$cli" convert revised.svg revised.d2
 
 ## 確認方法
 
-開発中の `excalictl` を試す場合だけ、そのチェックアウトで `just setup` を実行し、`EXCALICTL_ROOT` に絶対パスを指定する。未指定なら上でインストールした固定版を使う。
+### CLI を別のプロジェクトから呼ぶ
+
+`excalidraw.mjs` は入力パスを呼び出し元からの相対パスとして扱う。引数と標準入出力、終了コードは CLI に合わせる。実行ファイルの選択順は次のとおり。
+
+1. `EXCALICTL_BIN` に指定した実行ファイル。空白を含むパスも指定できる。オプションは別の引数で渡す。
+2. `EXCALICTL_ROOT` に指定したパッケージの `package.json` の `bin`。開発用チェックアウトでは最初に `just setup` を実行する。
+3. 作業ディレクトリの `node_modules/.bin/excalictl`、作業ディレクトリとスキル配布元の `.tools/excalidraw/node_modules/.bin/excalictl`、PATH の順。
+
+```sh
+node skills/explainer/scripts/figure-check.mjs tests/figure-check/fixtures/good.svg --excalidraw --json report.json
+```
+
+図を検査するだけなら変換先ファイルは不要。`report.json` の `excalidraw.quality` で要素数や接続数を、`excalidraw.warnings` で変換時の変更を確認する。変換エラーなら検査は失敗する。通常の SVG、簡略原稿（`.compact.svg`）、D2・Mermaid・Vega-Lite の原稿に対応する。Mermaid や Vega-Lite の保存済み SVG が古いときは、原稿を確認してから `--write` で更新する。
+
+JSON v1 に対応した CLI では各入力のうち1つを `-` にして標準入力から読める。終了コードと `ok` を確認し、失敗時は `error.code` で理由を判別する。このリポジトリの固定版ではファイル入力を使う。固定版では失敗時の JSON と `fidelity` は利用できない。
+
+### 回帰テスト
+
+CLI のテストに加え、SDK との往復比較では `EXCALICTL_ROOT` または固定版の公開ライブラリを使う。
 
 ```sh
 just -f docs/figure-cheatsheet/samples/excalidraw/justfile test-editor

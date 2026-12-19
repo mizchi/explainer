@@ -1,7 +1,7 @@
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { openEditor } from '../../skills/explainer/scripts/excalidraw.mjs';
+import { openEditor } from './library.mjs';
 
 let editor;
 before(async () => { editor = await openEditor(); });

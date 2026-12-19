@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test, before, after } from 'node:test';
 import { readFileSync } from 'node:fs';
-import { openEditor, graphSource } from '../../skills/explainer/scripts/excalidraw.mjs';
+import { openEditor, graphSource } from './library.mjs';
 
 const read = name => readFileSync(new URL('../../docs/figure-cheatsheet/' + name, import.meta.url), 'utf8');
 const wrap = body => '<svg xmlns="http://www.w3.org/2000/svg">' + body + '</svg>';

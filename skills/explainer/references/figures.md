@@ -141,7 +141,10 @@ matplotlib で描くなら、次の 2 つを守る。
 
 ### SVG を Excalidraw で共同編集する
 
-人が箱や文字を動かす図なら、[変換手順と対象範囲](../../../docs/figure-cheatsheet/samples/excalidraw/edit.md) を参照する。初回は `just -f docs/figure-cheatsheet/samples/excalidraw/justfile setup` で [excalictl](https://github.com/mizchi/excalictl) を入れる。
+人が箱や文字を動かす図なら [excalictl](https://github.com/mizchi/excalictl) の CLI を使う。単体で配布したスキルでは、作業ディレクトリの `node_modules/.bin` か PATH にインストールするか、`EXCALICTL_BIN` に実行ファイルを指定する。このリポジトリでは `just -f docs/figure-cheatsheet/samples/excalidraw/justfile setup` で固定版を入れられる。[変換手順と対象範囲](../../../docs/figure-cheatsheet/samples/excalidraw/edit.md) も参照。
+
+`node <skill>/scripts/figure-check.mjs 図.svg --excalidraw --json report.json` で通常の検査に編集可能性の検査を加える。変換できない図は失敗する。成功時にも `excalidraw.quality` の編集可能な要素数・文字・接続先と `excalidraw.warnings` を確認する。PNG 化や接続解除などの警告は読み手に伝える。D2、Mermaid、Vega-Lite の原稿では生成した SVG を `import` で検査する。共同編集が不要な図ではこのオプションを省ける。
+
 `node <skill>/scripts/excalidraw.mjs validate 図.svg` で対応範囲と変換時の警告を確認し、
 `convert 図.svg 編集用.excalidraw` で渡す。人の変更を取り込むときは、返ってきたファイルから
 `convert 編集後.excalidraw 掲載用.svg` を実行する。表示用の `<text>` だけを直すと、再編集時に古い文字に戻る。

@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // 手で書いた概念図（SVG / HTML / D2）を描画し、機械で検査し、目で見るための画像を作る。
 //
-//   node figure-check.mjs <fig.svg | fig.fig.html | fig.d2 | fig.mmd> [--facts f.facts.json] [--write] [--out dir]
+//   node figure-check.mjs <fig.svg | fig.fig.html | fig.d2 | fig.mmd> [--facts f.facts.json] [--write] [--out dir] [--excalidraw]
 //
 // 1. D2 は d2 で SVG にする（既定は TALA。ファイルの vars.d2-config.layout-engine があればそれ）。
 //    ほかのフラグは、ファイルの `# d2-flags: --tala-seeds=5` の行から渡す。
@@ -34,10 +34,10 @@ import { arrowScore, collectArrows, edgeSheet, flowDirection, judgeArrows } from
 
 const { values: opt, positionals } = parseArgs({
   allowPositionals: true,
-  options: { facts: { type: 'string' }, write: { type: 'boolean', default: false }, out: { type: 'string' }, json: { type: 'string' } },
+  options: { facts: { type: 'string' }, write: { type: 'boolean', default: false }, out: { type: 'string' }, json: { type: 'string' }, excalidraw: { type: 'boolean' } },
 });
 const src = resolve(positionals[0] ?? '');
-if (!existsSync(src)) { console.error('usage: figure-check.mjs <fig.svg|fig.fig.html|fig.d2|fig.mmd|fig.vl.json> [--facts f.json] [--write]'); process.exit(2); }
+if (!positionals[0] || !existsSync(src)) { console.error('usage: figure-check.mjs <fig.svg|fig.fig.html|fig.d2|fig.mmd|fig.vl.json> [--facts f.json] [--write] [--excalidraw] [--json report.json]'); process.exit(2); }
 
 const dir = dirname(src);
 const kind = src.endsWith('.fig.html') ? 'html' : src.endsWith('.vl.json') ? 'vl' : extname(src).slice(1);
@@ -171,6 +171,27 @@ if (kind === 'd2') {
 } else if (kind === 'html') {
   figureHtml = readFileSync(src, 'utf8');
 } else { ng(`unsupported file type: ${kind}`); process.exit(2); }
+
+if (opt.excalidraw) {
+  try {
+    if (kind === 'html') throw new Error('HTML の図は対象外です');
+    const { validateExcalidraw } = await import('./excalidraw.mjs');
+    const file = kind === 'svg' ? src : join(kind === 'd2' ? out : dir, `${name}.svg`);
+    if ((kind === 'mmd' || kind === 'vl') && (!existsSync(file) || readFileSync(file, 'utf8') !== figureHtml)) {
+      throw new Error('最新の SVG が必要です。--write で生成してください');
+    }
+    const profile = kind !== 'svg' ? 'import' : src.endsWith('.compact.svg') ? 'compact' : undefined;
+    const report = validateExcalidraw(file, profile);
+    summary.excalidraw = report;
+    for (const warning of report.warnings) look('excalictl: ' + warning);
+    if (!report.ok) throw new Error(`${report.error.code} ${report.error.message}`);
+    ok(`excalictl: ${report.quality.editable}/${report.quality.total} 要素を編集可能`);
+  } catch (err) {
+    ng('excalictl: ' + err.message);
+    if (opt.json) writeFileSync(opt.json, JSON.stringify(summary, null, 2));
+    process.exit(1);
+  }
+}
 
 // 図だけのページ。ライト / ダークの配色は、資料の HTML（build-html.mjs）と同じトークン
 const page = (scheme) => `<!doctype html><html lang="ja" data-theme="${scheme}"><head><meta charset="utf-8">

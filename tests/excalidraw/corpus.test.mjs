@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync, mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { createRequire } from 'node:module';
-import { openEditor } from '../../skills/explainer/scripts/excalidraw.mjs';
+import { openEditor } from './library.mjs';
 import { writeReport } from './report.mjs';
 
 const root = resolve(import.meta.dirname,'../..');
